@@ -1,0 +1,14 @@
+{
+  "name": "git-branch",
+  "version": "0.1.0",
+  "description": "The git branch the current agent is working on, above the prompt. Reads .git/HEAD directly: no process, no polling.",
+  "author": {
+    "name": "Miguel Ángel Durán (midudev)",
+    "url": "https://github.com/midudev"
+  },
+  "homepage": "https://github.com/midudev/better-claude",
+  "repository": "https://github.com/midudev/better-claude",
+  "license": "MIT",
+  "keywords": ["git", "branch", "status", "agent", "mod"],
+  "types": "./types/index.d.ts"
+}

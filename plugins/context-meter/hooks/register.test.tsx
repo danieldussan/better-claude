@@ -4,7 +4,7 @@ import type { Engine } from 'claude-code/testing'
 import type { On, SessionContextUsage } from 'claude-code'
 
 const WINDOW = 200_000
-const BAND = { hasSurvey: false, isWorking: false, maxRows: 20, bodyColumns: 80, scroll: { offset: 0, bodyRows: 20 }, view: {} }
+const BAND = { hasSurvey: false, isCollapsed: false, isWorking: false, maxRows: 20, bodyColumns: 80, scroll: { offset: 0, bodyRows: 20 }, view: {} }
 
 const fill = (percent?: number): SessionContextUsage =>
   percent === undefined ? { window: WINDOW } : { window: WINDOW, tokens: (WINDOW * percent) / 100, percent }
@@ -17,6 +17,7 @@ function world (on: On, context: SessionContextUsage = fill(), estimate: number 
   const live = { context, estimate, counts: 0 }
   const clock = mock.clock(on, { now: 0 })
   on('session.start', ($, e) => ({ cwd: e.cwd }))
+  on('classic.SessionStart', () => ({}))
   on('session.usage', ($, e) => {
     if (e.breakdown === undefined) return { value: { startedAt: 0, context: live.context, rateLimits: [] } }
     live.counts += 1
@@ -44,6 +45,29 @@ test('shows the fill the session already has at start', async ($, on) => {
   expect(await ui.find({ type: 'Text', text: 'context 30%' })).toMatchObject({ props: { dimColor: true } })
 })
 
+test('shows the tokens behind the percentage', async ($, on) => {
+  world(on, fill(30))
+  await startSession($)
+  const ui = await band($)
+  expect(await ui.find({ type: 'Text', text: 'context 30%' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' · 60k/200k' })).toBeDefined()
+  await measure($, 58)
+  expect(await (await band($)).find({ type: 'Text', text: ' · 116k/200k' })).toBeDefined()
+})
+
+test('shows exact token counts when told to', { options: { exactTokens: true } }, async ($, on) => {
+  world(on, fill(30))
+  await startSession($)
+  expect(await (await band($)).find({ type: 'Text', text: ' · 60,000/200,000' })).toBeDefined()
+})
+
+test('estimates the tokens from the window when the engine has no figure yet', async ($, on) => {
+  const w = world(on, fill(), 16)
+  await startSession($)
+  await w.clock.advance(2000)
+  expect(await (await band($)).find({ type: 'Text', text: ' · 32k/200k' })).toBeDefined()
+})
+
 test('follows each measurement, yellow from 50% and red from 75%', async ($, on) => {
   world(on, fill(10))
   await startSession($)
@@ -61,6 +85,25 @@ test('estimates the fill as /context does when the engine has none yet (a resume
   // Counting is not free, so it waits for the first check rather than holding up the start.
   await w.clock.advance(2000)
   expect(await (await band($)).find({ type: 'Text', text: 'context ~16%' })).toBeDefined()
+})
+
+test('seeds a resumed session from its own token count, without counting the window', async ($, on) => {
+  const w = world(on, fill(), null)
+  await startSession($)
+  await $.classic.SessionStart({ source: 'resume', seconds_since_last_response: 600, context_tokens: 60_000 } as never)
+  const ui = await band($)
+  expect(await ui.find({ type: 'Text', text: 'context 30%' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: ' · 60k/200k' })).toBeDefined()
+  await w.clock.advance(10_000)
+  expect(w.live.counts).toBe(0)
+})
+
+test('seeds a forked session the same way', async ($, on) => {
+  world(on, fill(), null)
+  await startSession($)
+  await $.classic.SessionStart({ source: 'fork', context_tokens: 20_000 } as never)
+  const ui = await band($)
+  expect(await ui.find({ type: 'Text', text: 'context 10%' })).toBeDefined()
 })
 
 test('swaps the estimate for the real figure on the next response', async ($, on) => {

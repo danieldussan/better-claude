@@ -8,6 +8,8 @@ A Claude Code mod: your subscription usage, always at the bottom right, on the s
 
 By default it switches between the **5-hour** window and the **weekly** one every 8 seconds (`rotateSeconds` in `/config`). Set `display` there to change what it shows: `rotate` (the default), `both` (the two windows side by side, separated by `|`), `session` (only the 5-hour window) or `week` (only the weekly one). With a single reading available, every mode shows it. The bar turns yellow from 75% and red from 90%. After it, behind ↻, the time until that window resets.
 
+The weekly window also shows its pace: about **14% a day** (`100/7`), and a `✓` while you are near that share. Two days before the reset, roughly 71% should be used; if you are at 90% instead, it shows `⚠ +19%` in yellow (red once you are 20 points over). The meter works it out from the reset time it already has: no extra request, no process. Turn it off with `pace: false`, or change how much slack counts as going too fast with `paceSlack` (5 points by default).
+
 Every open session shares the latest reading, so a window you are not using catches up within 8 seconds. It only sees what some Claude Code session measures: usage elsewhere (claude.ai, the mobile app) shows up at the next response.
 
 Where the footer is short it fits the row instead of breaking to a second line: first the bar goes, then the reset time, and in a very narrow terminal the meter itself. Beside [Narrator](../narrator), the meter shrinks first, then the switch.

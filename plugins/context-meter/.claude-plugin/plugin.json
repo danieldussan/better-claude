@@ -1,7 +1,7 @@
 {
   "name": "context-meter",
-  "version": "0.1.0",
-  "description": "The session's context window fill, right above the prompt: gray while there is room, yellow when it is time to /compact, red when a new session is better.",
+  "version": "0.3.0",
+  "description": "The session's context window fill and tokens, right above the prompt: gray while there is room, yellow when it is time to /compact, red when a new session is better.",
   "author": {
     "name": "Miguel Ángel Durán (midudev)",
     "url": "https://github.com/midudev"
@@ -25,6 +25,12 @@
       "default": 50,
       "min": 1,
       "max": 100
+    },
+    "exactTokens": {
+      "type": "boolean",
+      "title": "Exact token counts",
+      "description": "Show 116,432/200,000 instead of the compact 116k/200k next to the percentage.",
+      "default": false
     },
     "dangerAt": {
       "type": "number",

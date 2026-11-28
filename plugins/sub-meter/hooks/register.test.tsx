@@ -6,6 +6,7 @@ import type { On, SessionRateLimit } from 'claude-code'
 const NOW = Date.parse('2026-10-12T10:00:00Z')
 const at = (ms: number) => new Date(NOW + ms).toISOString()
 const HOUR = 3_600_000
+const DAY = 24 * HOUR
 const LIMITS: SessionRateLimit[] = [
   { kind: 'five_hour', percentUsed: 58, resetsAt: at(2 * HOUR + 10 * 60_000) },
   { kind: 'seven_day', percentUsed: 23.5, resetsAt: at(76 * HOUR) }
@@ -123,6 +124,41 @@ test('week keeps only the weekly window', { options: { display: 'week' } }, asyn
   const ui = await footer($)
   expect(await ui.find({ type: 'Text', text: 'week' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: '5h' })).toBeUndefined()
+})
+
+const weekWith = (percentUsed: number, daysLeft: number): SessionRateLimit[] =>
+  [{ kind: 'seven_day', percentUsed, resetsAt: at(daysLeft * DAY) }]
+
+test('shows the fair daily share and a check when the week is on pace', { options: { display: 'week' } }, async ($, on) => {
+  world(on, weekWith(50, 2))
+  await startSession($)
+  const ui = await footer($)
+  expect(await ui.find({ type: 'Text', text: ' · 14%/d ✓' })).toMatchObject({ props: { dimColor: true } })
+})
+
+test('warns when the week is well ahead of its share', { options: { display: 'week' } }, async ($, on) => {
+  world(on, weekWith(90, 2))
+  await startSession($)
+  const ui = await footer($)
+  expect(await ui.find({ type: 'Text', text: ' · 14%/d ⚠ +19%' })).toMatchObject({ props: { color: 'warning' } })
+})
+
+test('takes the pace tolerance from the settings', { options: { display: 'week', paceSlack: 30 } }, async ($, on) => {
+  world(on, weekWith(90, 2))
+  await startSession($)
+  expect(await (await footer($)).find({ type: 'Text', text: ' · 14%/d ✓' })).toBeDefined()
+})
+
+test('leaves the pace out when told to', { options: { display: 'week', pace: false } }, async ($, on) => {
+  world(on, weekWith(90, 2))
+  await startSession($)
+  expect(await (await footer($)).find({ type: 'Text', text: /14%\/d/ })).toBeUndefined()
+})
+
+test('the 5-hour window has no daily pace', { options: { display: 'session' } }, async ($, on) => {
+  world(on)
+  await startSession($)
+  expect(await (await footer($)).find({ type: 'Text', text: /%\// })).toBeUndefined()
 })
 
 test('a chosen window the subscription does not report falls back to the one there is', { options: { display: 'session' } }, async ($, on) => {

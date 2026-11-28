@@ -9,6 +9,10 @@ const tick = atom({ plugin: 'sub-meter', key: 'tick' } as const, 0) // redraws t
 
 const WINDOWS = ['five_hour', 'seven_day']
 const LABELS: Record<string, string> = { five_hour: '5h', seven_day: 'week' }
+const HOUR = 3_600_000
+const DAY = 24 * HOUR
+// How long each window lasts: Claude reports when it resets, not when it began.
+const SPANS: Record<string, number> = { five_hour: 5 * HOUR, seven_day: 7 * DAY }
 const ROTATE_SECONDS = 8
 const TICK_MS = 8000
 const DISPLAYS = ['rotate', 'both', 'session', 'week']
@@ -80,6 +84,29 @@ function roomOf (e: { surface: string; viewport?: RenderViewport }) {
 }
 
 const colorFor = (percent: number) => (percent >= 90 ? 'error' : percent >= 75 ? 'warning' : 'claude')
+
+// From the options: whether the weekly pace shows, and how far over it counts as "too much".
+let paceEnabled = true
+let paceSlack = 5
+
+/**
+ * The weekly window's fair share: 100/7 ≈ 14% a day. With two days left, 5 of 7 days have passed,
+ * so about 71% should be used. Anything close reads as a check; well past it, as a warning.
+ * No process and no extra reading: it works from the reset time already in hand.
+ */
+function paceOf (limit: Limit, now: number) {
+  if (!paceEnabled || limit.kind !== 'seven_day' || limit.resetsAt === undefined) return undefined
+  const span = SPANS[limit.kind]
+  const remaining = Date.parse(limit.resetsAt) - now
+  if (!Number.isFinite(remaining) || remaining <= 0 || remaining > span) return undefined
+  const expected = ((span - remaining) / span) * 100
+  const delta = limit.percentUsed - expected
+  const over = delta > paceSlack
+  return {
+    text: ` · ${Math.round(100 / (span / DAY))}%/d ${over ? `⚠ +${Math.round(delta)}%` : '✓'}`,
+    color: delta > paceSlack + 15 ? 'error' : over ? 'warning' : undefined
+  }
+}
 
 /** "42m", "3h 5m", "2d 4h": how long until the window resets. */
 function until (ms: number) {
@@ -174,6 +201,9 @@ export const register: Register = (on, options) => {
   const rotateSeconds = Number(options.rotateSeconds)
   rotateMs = (rotateSeconds > 0 ? rotateSeconds : ROTATE_SECONDS) * 1000
   const display = DISPLAYS.includes(String(options.display)) ? String(options.display) : 'rotate'
+  paceEnabled = options.pace !== false
+  const slack = Number(options.paceSlack)
+  paceSlack = Number.isFinite(slack) && slack >= 0 ? slack : 5
   isRotating = display === 'rotate'
   isInteractive = true
   const hidden = [...(hideCycleHint ? [CYCLE_HINT] : []), ...(hideInterruptHint ? [INTERRUPT_HINT] : [])]
@@ -236,7 +266,11 @@ export const register: Register = (on, options) => {
       const label = LABELS[limit.kind] ?? limit.kind
       const used = ` ${Math.round(percent)}%`
       const reset = resetsIn !== undefined && !hasReset ? ` ↻ ${until(resetsIn)}` : ''
-      return { kind: limit.kind, label, percent, filled, used, reset, short: widthOf(label + used) }
+      const pace = paceOf(limit, now)
+      return {
+        kind: limit.kind, label, percent, filled, used, reset,
+        pace: pace?.text ?? '', paceColor: pace?.color, short: widthOf(label + used)
+      }
     })
     const below = widthOfNode(beneath, e.props.modes)
     const hasPlugin = holdsPlugin(beneath)
@@ -245,10 +279,14 @@ export const register: Register = (on, options) => {
     const short = windows.reduce((sum, w) => sum + w.short, (windows.length - 1) * BETWEEN.length)
     const bars = windows.length * (1 + CELLS)
     const resets = windows.reduce((sum, w) => sum + widthOf(w.reset), 0)
+    const paces = windows.reduce((sum, w) => sum + widthOf(w.pace), 0)
     const fit = [
-      { hasBar: true, hasReset: true, width: short + bars + resets },
-      { hasBar: false, hasReset: true, width: short + resets },
-      { hasBar: false, hasReset: false, width: short }
+      { hasBar: true, hasReset: true, hasPace: true, width: short + bars + resets + paces },
+      { hasBar: true, hasReset: true, hasPace: false, width: short + bars + resets },
+      { hasBar: false, hasReset: true, hasPace: true, width: short + resets + paces },
+      { hasBar: false, hasReset: true, hasPace: false, width: short + resets },
+      { hasBar: false, hasReset: false, hasPace: true, width: short + paces },
+      { hasBar: false, hasReset: false, hasPace: false, width: short }
     ].find(({ hasReset, width }) => width <= (hasReset ? room - given : room))
     if (!fit) return beneath
 
@@ -264,6 +302,9 @@ export const register: Register = (on, options) => {
             {fit.hasBar ? <Text dimColor>{'─'.repeat(CELLS - w.filled)}</Text> : null}
             <Text>{w.used}</Text>
             {fit.hasReset && w.reset ? <Text dimColor>{w.reset}</Text> : null}
+            {fit.hasPace && w.pace !== ''
+              ? <Text color={w.paceColor} dimColor={w.paceColor === undefined}>{w.pace}</Text>
+              : null}
           </Box>
         ))}
         {hasBeneath ? <Text dimColor>{SEPARATOR}</Text> : null}

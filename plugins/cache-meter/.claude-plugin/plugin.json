@@ -1,0 +1,22 @@
+{
+  "name": "cache-meter",
+  "version": "0.1.0",
+  "description": "The prompt cache's warm/cold state and what the next message costs, in one dim line above the prompt. Text only: no drawings, no font, no model calls.",
+  "author": {
+    "name": "Miguel Ángel Durán (midudev)",
+    "url": "https://github.com/midudev"
+  },
+  "homepage": "https://github.com/midudev/better-claude",
+  "repository": "https://github.com/midudev/better-claude",
+  "license": "MIT",
+  "keywords": ["cache", "cost", "tokens", "status", "mod"],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "showCost": {
+      "type": "boolean",
+      "title": "Show the next message's cost",
+      "description": "When the cache is cold, show an estimated price for the next message; otherwise show the tokens to re-cache.",
+      "default": true
+    }
+  }
+}

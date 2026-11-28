@@ -8,8 +8,10 @@ Plugins and mods for Claude Code by midudev, one per folder in [`plugins/`](plug
 | --- | --- | --- |
 | **Quick Peek** | The paths in Claude's replies become links: hover one to preview it by the pointer, click it to show it in Finder. | [`plugins/quick-peek/`](plugins/quick-peek/README.md) |
 | **Image Preview** | Hover a pasted `[Image #N]` to see the picture, while you write and on the prompts you sent. | [`plugins/image-preview/`](plugins/image-preview/README.md) |
-| **Sub Meter** | Subscription usage at the bottom right: the 5-hour and weekly windows, as a bar. | [`plugins/sub-meter/`](plugins/sub-meter/README.md) |
-| **Context Meter** | The session's context window fill, right above the prompt: yellow when it is time to `/compact`, red when a new session is better. | [`plugins/context-meter/`](plugins/context-meter/README.md) |
+| **Sub Meter** | Subscription usage at the bottom right: the 5-hour and weekly windows, as a bar, with the weekly pace. | [`plugins/sub-meter/`](plugins/sub-meter/README.md) |
+| **Context Meter** | The session's context window fill and tokens, right above the prompt: yellow when it is time to `/compact`, red when a new session is better. | [`plugins/context-meter/`](plugins/context-meter/README.md) |
+| **Git Branch** | The git branch the current agent is on, in one dim line above the prompt, read straight from `.git/HEAD`. | [`plugins/git-branch/`](plugins/git-branch/README.md) |
+| **Cache Meter** | Whether the prompt cache is still warm and what the next message costs, in one text line above the prompt. | [`plugins/cache-meter/`](plugins/cache-meter/README.md) |
 | **Commit** | `/commit` asks commit + push, commit only or a new branch, then splits your changes into Conventional Commits, on Haiku 5.5. | [`plugins/commit/`](plugins/commit/README.md) |
 | **Narrator** | Click `⏸︎ narrator off` in the footer, or `/narrator`, and Claude tells you out loud what it did after each turn, in your language, with the best free voice your system has. | [`plugins/narrator/`](plugins/narrator/README.md) |
 | **Time Machine** | Every turn that changes files is a git snapshot: `/timeline` puts the files back as before any turn, Bash changes included. | [`plugins/time-machine/`](plugins/time-machine/README.md) |
@@ -29,6 +31,8 @@ Plugins and mods for Claude Code by midudev, one per folder in [`plugins/`](plug
 /plugin install image-preview@better-claude
 /plugin install sub-meter@better-claude
 /plugin install context-meter@better-claude
+/plugin install git-branch@better-claude
+/plugin install cache-meter@better-claude
 /plugin install commit@better-claude
 /plugin install narrator@better-claude
 /plugin install time-machine@better-claude
