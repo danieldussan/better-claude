@@ -26,26 +26,26 @@ Plugins and mods for Claude Code by midudev, one per folder in [`plugins/`](plug
 ## Install
 
 ```text
-/plugin marketplace add midudev/better-claude
-/plugin install quick-peek@better-claude
-/plugin install image-preview@better-claude
-/plugin install sub-meter@better-claude
-/plugin install context-meter@better-claude
-/plugin install git-branch@better-claude
-/plugin install cache-meter@better-claude
-/plugin install commit@better-claude
-/plugin install narrator@better-claude
-/plugin install time-machine@better-claude
+/plugin marketplace add danieldussan/better-claude
+/plugin install quick-peek@better-claude-daniel
+/plugin install image-preview@better-claude-daniel
+/plugin install sub-meter@better-claude-daniel
+/plugin install context-meter@better-claude-daniel
+/plugin install git-branch@better-claude-daniel
+/plugin install cache-meter@better-claude-daniel
+/plugin install commit@better-claude-daniel
+/plugin install narrator@better-claude-daniel
+/plugin install time-machine@better-claude-daniel
 ```
 
 <!-- Hidden until they are on the web:
-/plugin install after@better-claude
-/plugin install use-haiku@better-claude
-/plugin install think-hard@better-claude
-/plugin install token-meter@better-claude
+/plugin install after@better-claude-daniel
+/plugin install use-haiku@better-claude-daniel
+/plugin install think-hard@better-claude-daniel
+/plugin install token-meter@better-claude-daniel
 -->
 
-To get new versions on their own, turn on auto-update: `/plugin` → **Marketplaces** → **better-claude** → **Enable auto-update**. Claude Code leaves it off for marketplaces outside Anthropic's.
+To get new versions on their own, turn on auto-update: `/plugin` → **Marketplaces** → **better-claude-daniel** → **Enable auto-update**. Claude Code leaves it off for marketplaces outside Anthropic's.
 
 This repository is the marketplace: [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) lists each plugin folder as a source.
 
