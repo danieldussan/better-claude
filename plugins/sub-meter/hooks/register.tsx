@@ -85,26 +85,32 @@ function roomOf (e: { surface: string; viewport?: RenderViewport }) {
 
 const colorFor = (percent: number) => (percent >= 90 ? 'error' : percent >= 75 ? 'warning' : 'claude')
 
-// From the options: whether the weekly pace shows, and how far over it counts as "too much".
+// From the options: whether the weekly cap shows, and how close to it counts as "coming up".
 let paceEnabled = true
 let paceSlack = 5
 
 /**
- * The weekly window's fair share: 100/7 ≈ 14% a day. With two days left, 5 of 7 days have passed,
- * so about 71% should be used. Anything close reads as a check; well past it, as a warning.
- * No process and no extra reading: it works from the reset time already in hand.
+ * The weekly window's cap for today: seven equal shares of 100%, counting the day under way.
+ * With 5d 17h until reset, the second day is under way, so about 28% is the most that should be
+ * used by tonight; tomorrow the cap goes up. Yellow within `paceSlack` points of it, red once
+ * passed. No process and no extra reading: it works from the reset time already in hand.
  */
 function paceOf (limit: Limit, now: number) {
   if (!paceEnabled || limit.kind !== 'seven_day' || limit.resetsAt === undefined) return undefined
-  const span = SPANS[limit.kind]
+  const span = SPANS[limit.kind] ?? 7 * DAY
   const remaining = Date.parse(limit.resetsAt) - now
   if (!Number.isFinite(remaining) || remaining <= 0 || remaining > span) return undefined
-  const expected = ((span - remaining) / span) * 100
-  const delta = limit.percentUsed - expected
-  const over = delta > paceSlack
+  const day = Math.min(7, Math.floor((span - remaining) / DAY) + 1)
+  const cap = Math.floor((day / 7) * 100)
+  const delta = limit.percentUsed - cap
+  if (delta > 0) return {
+    text: ` · ≤${cap}% ✗ +${Math.ceil(delta)}%`,
+    color: 'error'
+  }
+  const near = delta >= -paceSlack
   return {
-    text: ` · ${Math.round(100 / (span / DAY))}%/d ${over ? `⚠ +${Math.round(delta)}%` : '✓'}`,
-    color: delta > paceSlack + 15 ? 'error' : over ? 'warning' : undefined
+    text: ` · ≤${cap}% ${near ? '⚠' : '✓'}`,
+    color: near ? 'warning' : undefined
   }
 }
 

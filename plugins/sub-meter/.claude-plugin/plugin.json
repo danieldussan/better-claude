@@ -1,7 +1,7 @@
 {
   "name": "sub-meter",
   "version": "0.5.0",
-  "description": "Your subscription usage at the bottom right of Claude Code: the 5-hour and weekly windows, taking turns or side by side, with the fair daily pace of the weekly one.",
+  "description": "Your subscription usage at the bottom right of Claude Code: the 5-hour and weekly windows, taking turns or side by side, with today's usage cap for the weekly one.",
   "author": {
     "name": "Miguel Ángel Durán (midudev)",
     "url": "https://github.com/midudev"
@@ -28,14 +28,14 @@
     },
     "pace": {
       "type": "boolean",
-      "title": "Show the weekly pace",
-      "description": "Beside the weekly window, show the fair daily share (about 14%/day) and a check, or a warning when the week is running ahead of it.",
+      "title": "Show today's cap",
+      "description": "Beside the weekly window, show the most of the week you should have used by tonight (≤28% on day two), with a check, a warning when you are close, and red when you pass it.",
       "default": true
     },
     "paceSlack": {
       "type": "number",
-      "title": "Pace tolerance",
-      "description": "How many points over the fair weekly share count as going too fast.",
+      "title": "Warning margin",
+      "description": "How many points before today's cap start counting as coming up to it (yellow). Passing the cap is always red.",
       "default": 5,
       "min": 0,
       "max": 100

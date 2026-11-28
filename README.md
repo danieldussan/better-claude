@@ -8,7 +8,7 @@ Plugins and mods for Claude Code by midudev, one per folder in [`plugins/`](plug
 | --- | --- | --- |
 | **Quick Peek** | The paths in Claude's replies become links: hover one to preview it by the pointer, click it to show it in Finder. | [`plugins/quick-peek/`](plugins/quick-peek/README.md) |
 | **Image Preview** | Hover a pasted `[Image #N]` to see the picture, while you write and on the prompts you sent. | [`plugins/image-preview/`](plugins/image-preview/README.md) |
-| **Sub Meter** | Subscription usage at the bottom right: the 5-hour and weekly windows, as a bar, with the weekly pace. | [`plugins/sub-meter/`](plugins/sub-meter/README.md) |
+| **Sub Meter** | Subscription usage at the bottom right: the 5-hour and weekly windows, as a bar, with today's usage cap for the weekly one. | [`plugins/sub-meter/`](plugins/sub-meter/README.md) |
 | **Context Meter** | The session's context window fill and tokens, right above the prompt: yellow when it is time to `/compact`, red when a new session is better. | [`plugins/context-meter/`](plugins/context-meter/README.md) |
 | **Git Branch** | The git branch the current agent is on, in one dim line above the prompt, read straight from `.git/HEAD`. | [`plugins/git-branch/`](plugins/git-branch/README.md) |
 | **Cache Meter** | Whether the prompt cache is still warm and what the next message costs, in one text line above the prompt. | [`plugins/cache-meter/`](plugins/cache-meter/README.md) |

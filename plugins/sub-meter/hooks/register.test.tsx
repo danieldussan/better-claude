@@ -129,36 +129,55 @@ test('week keeps only the weekly window', { options: { display: 'week' } }, asyn
 const weekWith = (percentUsed: number, daysLeft: number): SessionRateLimit[] =>
   [{ kind: 'seven_day', percentUsed, resetsAt: at(daysLeft * DAY) }]
 
-test('shows the fair daily share and a check when the week is on pace', { options: { display: 'week' } }, async ($, on) => {
-  world(on, weekWith(50, 2))
+test("shows today's cap and a check while the week is within it", { options: { display: 'week' } }, async ($, on) => {
+  world(on, weekWith(15, 6))
   await startSession($)
   const ui = await footer($)
-  expect(await ui.find({ type: 'Text', text: ' · 14%/d ✓' })).toMatchObject({ props: { dimColor: true } })
+  expect(await ui.find({ type: 'Text', text: ' · ≤28% ✓' })).toMatchObject({ props: { dimColor: true } })
 })
 
-test('warns when the week is well ahead of its share', { options: { display: 'week' } }, async ($, on) => {
-  world(on, weekWith(90, 2))
+test('raises the cap as the days go by', { options: { display: 'week' } }, async ($, on) => {
+  world(on, weekWith(15, 5))
+  await startSession($)
+  expect(await (await footer($)).find({ type: 'Text', text: ' · ≤42% ✓' })).toBeDefined()
+})
+
+test("the cap counts the day that is under way, as the user's reset time does", { options: { display: 'week' } }, async ($, on) => {
+  world(on, [{ kind: 'seven_day', percentUsed: 15, resetsAt: at(5 * DAY + 17 * HOUR) }])
+  await startSession($)
+  expect(await (await footer($)).find({ type: 'Text', text: ' · ≤28% ✓' })).toBeDefined()
+})
+
+test("warns in yellow when close to today's cap", { options: { display: 'week' } }, async ($, on) => {
+  world(on, weekWith(25, 6))
   await startSession($)
   const ui = await footer($)
-  expect(await ui.find({ type: 'Text', text: ' · 14%/d ⚠ +19%' })).toMatchObject({ props: { color: 'warning' } })
+  expect(await ui.find({ type: 'Text', text: ' · ≤28% ⚠' })).toMatchObject({ props: { color: 'warning' } })
 })
 
-test('takes the pace tolerance from the settings', { options: { display: 'week', paceSlack: 30 } }, async ($, on) => {
-  world(on, weekWith(90, 2))
+test("marks in red once today's cap is passed", { options: { display: 'week' } }, async ($, on) => {
+  world(on, weekWith(30, 6))
   await startSession($)
-  expect(await (await footer($)).find({ type: 'Text', text: ' · 14%/d ✓' })).toBeDefined()
+  const ui = await footer($)
+  expect(await ui.find({ type: 'Text', text: ' · ≤28% ✗ +2%' })).toMatchObject({ props: { color: 'error' } })
 })
 
-test('leaves the pace out when told to', { options: { display: 'week', pace: false } }, async ($, on) => {
-  world(on, weekWith(90, 2))
+test('takes the warning margin from the settings', { options: { display: 'week', paceSlack: 30 } }, async ($, on) => {
+  world(on, weekWith(0, 6))
   await startSession($)
-  expect(await (await footer($)).find({ type: 'Text', text: /14%\/d/ })).toBeUndefined()
+  expect(await (await footer($)).find({ type: 'Text', text: ' · ≤28% ⚠' })).toBeDefined()
 })
 
-test('the 5-hour window has no daily pace', { options: { display: 'session' } }, async ($, on) => {
+test('leaves the cap out when told to', { options: { display: 'week', pace: false } }, async ($, on) => {
+  world(on, weekWith(90, 6))
+  await startSession($)
+  expect(await (await footer($)).find({ type: 'Text', text: /≤/ })).toBeUndefined()
+})
+
+test('the 5-hour window has no daily cap', { options: { display: 'session' } }, async ($, on) => {
   world(on)
   await startSession($)
-  expect(await (await footer($)).find({ type: 'Text', text: /%\// })).toBeUndefined()
+  expect(await (await footer($)).find({ type: 'Text', text: /≤/ })).toBeUndefined()
 })
 
 test('a chosen window the subscription does not report falls back to the one there is', { options: { display: 'session' } }, async ($, on) => {
